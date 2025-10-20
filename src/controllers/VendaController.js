@@ -3,39 +3,49 @@ import VendaModel from "../models/VendaModel.js";
 // import FormaPagamentoModel from '../models/FormaPagamentoModel.js';
 
 const VendaController = {
-  async create(req, res) {
+   async create(req, res) {
     try {
-        // ---- ALTERAÇÃO AQUI ----
-        // Agora também extraímos o 'numero_parcelas' do corpo da requisição
-        const { cliente_id, usuario_id, forma_pagamento_id, desconto = 0, itens, numero_parcelas } = req.body;
+      const { cliente_id, usuario_id, desconto = 0, itens, pagamentos } = req.body;
 
-        if (!cliente_id || !usuario_id || !forma_pagamento_id || !itens || itens.length === 0) {
-            return res.status(400).json({ message: 'Dados da venda incompletos.' });
-        }
+      if (!cliente_id || !usuario_id || !itens || itens.length === 0 || !pagamentos || pagamentos.length === 0) {
+        return res.status(400).json({ message: 'Dados da venda incompletos.' });
+      }
 
-        const valor_bruto = itens.reduce((acc, item) => acc + (item.quantidade * item.preco_unitario), 0);
-        const valor_taxa = 0;
-        const valor_liquido = (valor_bruto - desconto) - valor_taxa;
+      const valor_bruto = itens.reduce((acc, item) => acc + (item.quantidade * item.preco_unitario), 0);
+      
+      const totalPago = pagamentos.reduce((acc, p) => acc + p.valor, 0);
+      const totalVenda = valor_bruto - desconto;
 
-        const vendaData = {
-            cliente_id,
-            usuario_id,
-            forma_pagamento_id,
-            valor_bruto,
-            desconto,
-            valor_taxa,
-            valor_liquido,
-            itens,
-            numero_parcelas // ---- ALTERAÇÃO AQUI ---- (Passando o valor para o Model)
-        };
+      if (Math.abs(totalPago - totalVenda) > 0.01) {
+          return res.status(400).json({ message: `A soma dos pagamentos (R$ ${totalPago.toFixed(2)}) não corresponde ao total da venda (R$ ${totalVenda.toFixed(2)}).` });
+      }
 
-        const novaVenda = await VendaModel.create(vendaData);
-        res.status(201).json(novaVenda);
+      const valor_taxa = 0;
+      const valor_liquido = totalVenda - valor_taxa;
+
+      const vendaData = {
+        cliente_id,
+        usuario_id,
+        valor_bruto,
+        desconto,
+        valor_taxa,
+        valor_liquido,
+        itens,
+        pagamentos
+      };
+
+      const novaVenda = await VendaModel.create(vendaData);
+      res.status(201).json(novaVenda);
 
     } catch (error) {
-        res.status(500).json({ message: 'Erro interno no servidor ao processar a venda.' });
+      // --- CAPTURA O ERRO ESPECÍFICO DE ESTOQUE ---
+      if (error.message.includes('Estoque insuficiente')) {
+        return res.status(400).json({ message: error.message });
+      }
+      // Para todos os outros erros, mantém a mensagem genérica
+      res.status(500).json({ message: 'Erro interno no servidor ao processar a venda.' });
     }
-},
+  },
   async getAll(req, res) {
     try {
       // Agora passamos req.query para a função do Model

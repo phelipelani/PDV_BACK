@@ -9,6 +9,7 @@ router.post('/produtos', authMiddleware, ProdutoController.create);
 router.get('/produtos', authMiddleware, ProdutoController.getAll);
 router.get('/produtos/:id', authMiddleware, ProdutoController.getById);
 router.put('/produtos/:id', authMiddleware, ProdutoController.update);
-router.delete('/produtos/:id', authMiddleware, ProdutoController.delete);
+router.patch('/produtos/:id/inativar', authMiddleware, ProdutoController.inativar);
+router.patch('/produtos/:id/reativar', authMiddleware, ProdutoController.reativar);
 
 export default router;

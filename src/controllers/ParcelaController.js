@@ -17,6 +17,18 @@ const ParcelaController = {
       }
       res.status(500).json({ message: 'Erro interno no servidor ao pagar parcela.' });
     }
+  },
+    async reverter(req, res) {
+    try {
+      const { id } = req.params;
+      await ParcelaModel.reverter(id);
+      res.status(200).json({ message: 'Pagamento revertido com sucesso.' });
+    } catch (error) {
+      if (error.message.includes('não encontrada') || error.message.includes('não está paga')) {
+        return res.status(400).json({ message: error.message });
+      }
+      res.status(500).json({ message: 'Erro interno no servidor ao reverter pagamento.' });
+    }
   }
 };
 

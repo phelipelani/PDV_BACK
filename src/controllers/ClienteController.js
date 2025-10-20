@@ -14,9 +14,10 @@ const ClienteController = {
     }
   },
 
+  // MODIFICADO: Agora passa os filtros (req.query) para o Model
   async getAll(req, res) {
     try {
-      const clientes = await ClienteModel.getAll();
+      const clientes = await ClienteModel.getAll(req.query);
       res.status(200).json(clientes);
     } catch (error) {
       res.status(500).json({ message: 'Erro interno no servidor ao buscar clientes.' });
@@ -54,16 +55,31 @@ const ClienteController = {
     }
   },
 
-  async delete(req, res) {
+  // MODIFICADO: A antiga função 'delete' agora é 'inativar'
+  async inativar(req, res) {
     try {
       const { id } = req.params;
-      const result = await ClienteModel.delete(id);
+      const result = await ClienteModel.inativar(id);
       if (result.affectedRows === 0) {
-        return res.status(404).json({ message: 'Cliente não encontrado para deleção.' });
+        return res.status(404).json({ message: 'Cliente não encontrado.' });
       }
-      res.status(204).send();
+      res.status(200).json({ message: 'Cliente inativado com sucesso.' });
     } catch (error) {
-      res.status(500).json({ message: 'Erro interno no servidor ao deletar cliente.' });
+      res.status(500).json({ message: 'Erro ao inativar cliente.' });
+    }
+  },
+
+  // NOVO: Função para reativar o cliente
+  async reativar(req, res) {
+    try {
+        const { id } = req.params;
+        const result = await ClienteModel.reativar(id);
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ message: 'Cliente não encontrado.' });
+        }
+        res.status(200).json({ message: 'Cliente reativado com sucesso.' });
+    } catch (error) {
+        res.status(500).json({ message: 'Erro ao reativar cliente.' });
     }
   }
 };

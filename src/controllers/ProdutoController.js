@@ -23,10 +23,11 @@ const ProdutoController = {
   },
   async getAll(req, res) {
     try {
-      const produtos = await ProdutoModel.getAll();
+      // Passa os query params (filtros) para o Model
+      const produtos = await ProdutoModel.getAll(req.query);
       res.status(200).json(produtos);
     } catch (error) {
-      res.status(500).json({ message: 'Erro interno no servidor ao buscar produtos.' });
+      res.status(500).json({ message: 'Erro ao buscar produtos.' });
     }
   },
     async getById(req, res) {
@@ -70,23 +71,31 @@ const ProdutoController = {
       res.status(500).json({ message: 'Erro interno no servidor ao atualizar produto.' });
     }
   },
-  async delete(req, res) {
+  // Substitua a função delete(req, res) por esta:
+  async inativar(req, res) {
     try {
       const { id } = req.params;
-      const result = await ProdutoModel.delete(id);
-
-      // Se affectedRows for 0, o produto com o ID fornecido não foi encontrado
+      const result = await ProdutoModel.inativar(id);
       if (result.affectedRows === 0) {
-        return res.status(404).json({ message: 'Produto não encontrado para deleção.' });
+        return res.status(404).json({ message: 'Produto não encontrado.' });
       }
-
-      // Se a deleção foi bem-sucedida, retorna uma resposta de sucesso sem conteúdo
-      // O status 204 (No Content) é o padrão para deleções bem-sucedidas
-      res.status(204).send();
+      res.status(200).json({ message: 'Produto inativado com sucesso.' });
     } catch (error) {
-      res.status(500).json({ message: 'Erro interno no servidor ao deletar produto.' });
+      res.status(500).json({ message: 'Erro ao inativar produto.' });
     }
-  }
+  },
+    async reativar(req, res) {
+    try {
+      const { id } = req.params;
+      const result = await ProdutoModel.reativar(id);
+      if (result.affectedRows === 0) {
+        return res.status(404).json({ message: 'Produto não encontrado.' });
+      }
+      res.status(200).json({ message: 'Produto reativado com sucesso.' });
+    } catch (error) {
+      res.status(500).json({ message: 'Erro ao reativar produto.' });
+    }
+  },
 };
 
 export default ProdutoController;

@@ -6,5 +6,6 @@ const router = Router();
 
 // Aplica o middleware na rota de pagar parcela
 router.post('/parcelas/:id/pagar', authMiddleware, ParcelaController.pagar);
+router.post('/parcelas/:id/reverter', authMiddleware, ParcelaController.reverter);
 
 export default router;
